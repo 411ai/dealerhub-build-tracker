@@ -1,0 +1,749 @@
+{
+  "title": "DealerHub AI Master Build Checklist (Land Rover Norwood Pilot)",
+  "updatedAt": "2026-12-27",
+  "pilotStore": "Land Rover Norwood (MA) - Capital Auto Group",
+  "lockedDecisionsDate": "2026-12-27",
+  "phases": [
+    {
+      "id": "phase-1-sub-account-setup",
+      "name": "Phase 1: Sub-Account Setup",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "item": "[MIKE ACTION] Create blank HighLevel sub-account for Land Rover Norwood (MA pilot) and share admin/API access with Grok via MCP",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "None",
+          "notes": "Confirmed build sequence Step 1. One dedicated sub-account for the Norwood pilot so the finished setup can be saved as a HighLevel Snapshot and cloned to the other 7 Capital Auto Group stores.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 2,
+          "item": "[MIKE ACTION] Enable required HighLevel Labs toggles: Workflows API & MCP (Dec 18, 2026), Additional Contacts (Multiple Contacts per Opportunity), Conditional Required Fields on Opportunities, and Workflow Maps (Settings > Workflow settings)",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 1",
+          "notes": "Dec 2026 native features: Workflows API & MCP left private beta Dec 18, 2026; Workflow Maps is included in the $497 Founder Plan (Dec 11, 2026). Optional: enable Help Desk ticketing in Labs (Dec 17, 2026) if using it for Dispute Record Threads.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 3,
+          "item": "[MIKE ACTION] Review Settings > Phone Integration > Geo Permissions (Dec 17, 2026 breaking change) and confirm United States is enabled",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 1",
+          "notes": "HighLevel Watcher Dec 17, 2026 breaking change: if US is disabled in Geo Permissions, outbound calls and SMS workflows will be blocked.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 4,
+          "item": "[MIKE ACTION] Provision dedicated dealership LC Phone number and submit A2P 10DLC business texting registration (never a personal number)",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Steps 1, 3",
+          "notes": "Customer SMS must come from one dedicated dealership number with A2P 10DLC approval. Confirm opt-out wording ('Reply STOP to opt out') with Capital Auto Group compliance.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 5,
+          "item": "[MIKE ACTION] Connect and verify dedicated dealership sending domain (LC Email / Mailgun) and configure wires@dealership.com and insurance@dealership.com for outbound and inbound email capture",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 1",
+          "notes": "Required for automated wire requests, RI wire team reply capture, and insurance send-and-return inbound email triggers. Confirm exact sender display name (e.g., Land Rover Norwood F&I).",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 6,
+          "item": "Configure sub-account timezone (America/New_York), business hours, location name/phone merge defaults, and Custom Values (glove_box_link, service_booking_link, cancellation_page_link, recall_booking_link)",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 1",
+          "notes": "Store-wide links live in {{custom_values.key_name}} so message templates clone cleanly across all 8 Capital Auto Group stores.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 7,
+          "item": "Verify compliance guardrails in sub-account settings and forms: zero SSNs, zero income fields, zero credit applications, zero bank account numbers, and zero payoff ledgers stored in HighLevel",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 1",
+          "notes": "Hard F&I boundary: DealerHub stays the CRM layer only and links out to Dealertrack and RouteOne for credit apps. Confirm retention rules with Capital Auto Group compliance.",
+          "mikePhysicalAction": false
+        }
+      ]
+    },
+    {
+      "id": "phase-2-data-model",
+      "name": "Phase 2: Data Model & Custom Fields",
+      "steps": [
+        {
+          "stepNumber": 8,
+          "item": "Create hidden immutable Opportunity identity fields: DMS Deal ID (required hidden anchor), Deal Version Number (default 1), and human-friendly Stock Number (display/typing key) plus VIN, Vehicle Year, Make, Model, Delivery Date, and Deal Type (Finance / Lease / Cash)",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 6",
+          "notes": "Locked Decision 4 (Deal Identity): Stock Number is for human typing and display, while every workflow, task, and message binds to immutable DMS Deal ID + Version Number so a resold vehicle with the same stock number or VIN can never cross-wire deals. QR code deal jackets deferred to post-launch (reminder queued Jan 15).",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 9,
+          "item": "Create Okay-to-Register gate and funding split Opportunity fields: Funding Acknowledged (RI email reply), Funding Posted & Matched (bank ledger verified), Funding Verifier Name, Funding Verified Timestamp, Cash Deal Verified Payment, Cash Deal Not-Applicable Reason, CODs Collected, Stipulations Cleared, and Wire Amount",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 8",
+          "notes": "Locked Decision 1 (Funding False Greens): Separates RI acknowledgment from visual bank-ledger confirmation. Accounting or F&I owns Posted & Matched with name and timestamp. Cash deals get a separate verified-payment path with approved not-applicable reason.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 10,
+          "item": "Create Insurance split Opportunity fields: Insurance Carrier, Insurance Agent Name, Agency Name, Agent Email, Agent Fax, Agent Phone, Insurance Status (Sent / Received / Stamped / Filed), Insurance Matched (auto/inbound), Insurance Validated by Clerk (gate checkbox), and Insurance Validator Name",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 8",
+          "notes": "Stress-test correction: Insurance Matched vs Validated split. Title clerk must validate stamped RMV packet before the Insurance Validated gate checkbox turns green.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 11,
+          "item": "Create Massachusetts clock Opportunity fields (TWO date-reminder fields ONLY): MA Filing Date and MA Registration Date, plus Plate Type (New Plates / Transfer Plates) and State Template config key (MA default)",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 8",
+          "notes": "Locked Decision 3 (MA Clocks): ONLY two date-reminder fields (Filing Date and Registration Date). Inspection sticker date tracking is dropped for launch (back burner). New plates = file same day when ready; Transfer plates = 7 business day window from paperwork. State template stays configurable for future NH stores.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 12,
+          "item": "Create User custom fields on Opportunity for dynamic staff routing (Assigned Salesperson, Assigned F&I Manager, Assigned Title Clerk) and Dead Deal audit fields (Dead Deal Flag, Dead Deal Reason, Dead Deal Logged By/At)",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 8",
+          "notes": "Enables Dec 15, 2026 native Dynamic Internal Notifications so one workflow alerts each deal's named staff member without duplicating actions.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 13,
+          "item": "Create Contact custom fields required for Cancellation pre-fill and Legacy VIN dedup: Sale Date, VIN, Stock Number, Product Type(s) multi-select, Administrator/Provider dropdown, Contract Number(s), Term/Miles, Selling F&I Manager, Lienholder, and Cancellation Source",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 6",
+          "notes": "HighLevel forms display Contact custom fields (not Opportunity fields). Storing these on the Contact (or copying via workflow at sale) enables pre-filled cancellation requests and VIN-based legacy lookup.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 14,
+          "item": "Create Contact Association Labels for Multiple Contacts per Opportunity: Primary Buyer, Co-Buyer, Guarantor, Driver, and Business Authorized Signer",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Step 2",
+          "notes": "Configured via visual builder / computer use in Settings > Custom Objects / Associations. Workflows trigger on the primary buyer contact while keeping all deal parties linked cleanly.",
+          "mikePhysicalAction": false
+        }
+      ]
+    },
+    {
+      "id": "phase-3-pipelines",
+      "name": "Phase 3: Pipelines & Stages",
+      "steps": [
+        {
+          "stepNumber": 15,
+          "item": "Create Post-Sale Pipeline with exact stages: Jacket Building, Sent to Insurance, Pending Stipulations, Funded (Bank Ledger Verified), Okay to Register, Waiting on Registry, Registration Completed, and Dead Deal",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Steps 8, 9, 10",
+          "notes": "Locked Decision 1: Moving a deal into Funded (or ticking Funding Posted & Matched) only happens after F&I or Accounting visually confirms money in the bank ledger. The stage drag IS the verification button.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 16,
+          "item": "Create separate F&I Cancellation Pipeline with exact stages: Request Received, Docs Verified, Waiting on Customer, Submitted to Administrator, Refund / Credit Confirmed, Closed & Customer Notified (Checks Mailed), and Denied",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 13",
+          "notes": "Locked Decision 5: Office manager drags cards through stages. Dragging to Closed & Customer Notified (Checks Mailed) is the human evidence that fires the check-mailed text. Denied stage uses reason codes (missing odometer photo, provider requires payoff first, past window).",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 17,
+          "item": "Configure Opportunity card display layout (via visual builder / computer use) to surface Stock Number, DMS Deal ID, Plate Type, MA Clock days, and Gate checkboxes on mobile",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Steps 15, 16",
+          "notes": "Phone-first visual check via computer use so Mike and Norwood staff can read deal status at a glance on iPhone.",
+          "mikePhysicalAction": false
+        }
+      ]
+    },
+    {
+      "id": "phase-4-intake-form",
+      "name": "Phase 4: Intake Form",
+      "steps": [
+        {
+          "stepNumber": 18,
+          "item": "Build thin Salesperson Intake Form (via visual builder / computer use) with conditional logic for party types (Buyer, Co-Buyer, Guarantor, Driver, Business), Stock Number, hidden/required DMS Deal ID + Version, Delivery Date, Plate Type (New vs Transfer), Deal Type (Finance / Lease / Cash), Trade-In and Payoff checkboxes revealing doc slots, and Insurance Agent Info",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Steps 8, 10, 11, 14",
+          "notes": "Uses native HighLevel conditional logic in Forms. Insurance agent info replaces MA insurance card upload. Zero SSN or income fields on the form.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 19,
+          "item": "Configure salesperson capture on Intake Form (test login auto-capture; if unsupported, set up per-salesperson prefilled URL parameter or required dropdown fallback)",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Step 18",
+          "notes": "Known HighLevel gap: form auto-capture from logged-in user needs verification. Fallback is a hidden field filled by a per-salesperson link or dropdown.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 20,
+          "item": "Build Customer Document Upload Form (linked via SMS/email after intake) so customers confirm insurance agent info and upload remaining non-sensitive jacket docs",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Step 18",
+          "notes": "Remind customers on the form not to upload SSNs, income docs, credit apps, or bank statements.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 21,
+          "item": "Dry-run test Intake Form conditional branches (single buyer, buyer + co-buyer, trade-in with payoff, cash deal, transfer plates) and confirm DMS Deal ID + Version bind cleanly to the created Opportunity",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Steps 18, 19, 20",
+          "notes": "Verify Stock Number displays cleanly while DMS Deal ID + Version act as the hidden unique anchor.",
+          "mikePhysicalAction": false
+        }
+      ]
+    },
+    {
+      "id": "phase-5-workflows",
+      "name": "Phase 5: Workflows (One at a Time with Dry-Run Testing)",
+      "steps": [
+        {
+          "stepNumber": 22,
+          "item": "Draft Workflow 1 (Intake to Jacket Building + Gate 1 Handoff): match/create primary buyer contact, link additional contacts, create Opportunity bound to DMS Deal ID + Version, text/email customer upload link, and dynamically notify F&I Manager when Gate 1 turns green",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 15, 21",
+          "notes": "Build one workflow at a time. Uses Dec 15, 2026 dynamic Internal Notification to the deal's named F&I Manager. Run dry-run test with fake deal before publishing.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 23,
+          "item": "[MIKE ACTION] Review dry-run logs and publish Workflow 1 (Intake to Jacket Building + Gate 1 Handoff)",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 22",
+          "notes": "Rule: Ask AI or Grok via MCP drafts workflows; Mike reviews and publishes EVERY workflow.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 24,
+          "item": "Draft Workflow 2 (Okay-to-Register Gate & Bounce-Back Enforcement): watch all 4 gate checks (Funding Posted & Matched or Cash Verified, CODs Collected, Stipulations Cleared, Insurance Validated by Clerk); auto-move to Okay to Register when all 4 are green; auto-bounce any card dragged to Waiting on Registry with an unchecked box back to Pending Stipulations and alert Title Clerk + Eddie",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 9, 10, 15, 23",
+          "notes": "HighLevel cannot physically lock a stage drag, so the bounce-back workflow enforces the gate. Dry-run by intentionally trying to drag an incomplete card forward.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 25,
+          "item": "[MIKE ACTION] Review dry-run logs and publish Workflow 2 (Okay-to-Register Gate & Bounce-Back Enforcement)",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 24",
+          "notes": "Confirm bounce-back catches unchecked funding, COD, stipulation, or clerk-validated insurance boxes.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 26,
+          "item": "Draft Workflow 3 (MA Two-Date Clocks & Escalations): configure native Custom Date Reminder on Opportunities for ONLY MA Filing Date (new plates: same day when ready; transfer plates: 7 business day window) and MA Registration Date (30-day MA title clock with Day 20 and Day 25 escalations)",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 11, 15, 25",
+          "notes": "Locked Decision 3: Filing Date and Registration Date ONLY (inspection date dropped). Uses native Custom Date Reminder for Opportunities. Keep in draft until Title lead and MA counsel approve triggers.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 27,
+          "item": "[MIKE ACTION] Obtain Title lead and Massachusetts counsel written sign-off on MA date triggers, then review dry-run and publish Workflow 3",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 26",
+          "notes": "Hard pre-live compliance gate: Title lead and Massachusetts counsel must approve the Filing Date and Registration Date triggers before live use.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 28,
+          "item": "Draft Workflow 4 (Registration Completed, Delivery Confirmation & Review Request): notify Salesperson and customer when moved to Registration Completed, create Delivery Confirmation Task, close Opportunity on task completion, and trigger Review Request (Google review weighted first, held if dispute tag/thread is open)",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 15, 25",
+          "notes": "Uses Nov 18, 2026 native Task Completed trigger. Dry-run with a test deal.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 29,
+          "item": "[MIKE ACTION] Review dry-run logs and publish Workflow 4 (Registration Completed, Delivery Confirmation & Review Request)",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 28",
+          "notes": "Confirm Review Request stays paused whenever a dispute is open.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 30,
+          "item": "Draft Workflow 5 (Dead Deal Kill Switch): F&I-owned stage flip to Dead Deal removes contact ONLY from named post-sale workflows (never Remove from All Workflows), stops deal timers/texts, logs who/when/why, creates staff task to cancel exact calendar hold, and tags 'Wire recall' if funding already posted",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 12, 15, 29",
+          "notes": "Audit guardrail: never use Remove from All Workflows (protects service or second-deal automations). Dry-run on a contact with two deals.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 31,
+          "item": "[MIKE ACTION] Review dry-run logs and publish Workflow 5 (Dead Deal Kill Switch)",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 30",
+          "notes": "Verify second-deal automations remain untouched when one deal is marked Dead Deal.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 32,
+          "item": "Draft Workflow 6 (January 1 Service Reminders): schedule nominal interval reminders from Delivery Date (MA first-year compliance inspection + tire rotation; 4/6-cyl 2 yr/21k mi; V8 1 yr/16k mi; brake fluid 2 yr) with loaner/pickup-dropoff tags and preferred advisor fallback",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 11, 15, 29",
+          "notes": "Time interval fires first. Phase two items (NHTSA recall scanner, telematics, in-store RO workflow) remain out of pilot scope.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 33,
+          "item": "[MIKE ACTION] Review dry-run logs and publish Workflow 6 (January 1 Service Reminders)",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 32",
+          "notes": "Confirm preferred advisor and lead-time choices before publishing.",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-6-wire-form",
+      "name": "Phase 6: Wire Form & Funding Verification",
+      "steps": [
+        {
+          "stepNumber": 34,
+          "item": "Build settled two-field Wire Form (via visual builder / computer use): Stock Number and Wire Amount visible to F&I, with hidden DMS Deal ID + Version binding behind the scenes",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Steps 8, 9",
+          "notes": "Settled Dec 24 design + Locked Decision 1 & 4: Keep two visible fields (Stock Number + Wire Amount). Opportunity-field trigger ('Funding Wire Amount' + 'Request Funding Wire' checkbox) is documented ONLY as a fallback if stock-number lookup fails live pilot proof.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 35,
+          "item": "Run live pilot proof of Stock Number lookup to Opportunity (binding to immutable DMS Deal ID + Version) and document whether native lookup succeeds or requires a small webhook/API helper (or Opportunity-field fallback)",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 34",
+          "notes": "Locked Decision 4: Stock-number lookup assumptions must be proven live in the pilot. HighLevel forms match contacts by email/phone by default, so verify Opportunity lookup on a resold stock number.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 36,
+          "item": "Save Rhode Island wire team as a dedicated Contact and draft Wire Request + Inbound Reply Workflow: email RI team from wires@dealership.com with DMS Deal ID, Stock Number, and Wire Amount (zero bank/SSN/income data); on RI reply, set Funding Acknowledged ONLY (never release to Funded on email click); run business-hours timer (before 3 PM -> one mid-afternoon check; at/after 3 PM -> one 10:30 AM next-morning check; no second escalation)",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 5, 34, 35",
+          "notes": "Locked Decision 1: RI email reply marks Funding Acknowledged only. Never check Funding Posted & Matched or move to Funded from an email click.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 37,
+          "item": "Configure visual Bank-Ledger Verification rule and Cash Deal Path: F&I or Accounting drags deal to Funded (stage drag IS the verification button) after visually confirming funds in the bank ledger, recording Verifier Name + Timestamp on Funding Posted & Matched; configure separate Cash Deal verified-payment checkbox with required approved not-applicable reason",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 9, 15, 36",
+          "notes": "Locked Decision 1: Eliminates funding false greens. Only Funding Posted & Matched (or Cash Deal Verified Payment) unlocks the funding box on the Okay-to-Register gate.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 38,
+          "item": "[MIKE ACTION] Fill in Wire Recall Authority (name, phone/email, and backup person), test wire flow with RI wire team, and publish Wire & Funding Verification Workflows",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Steps 36, 37",
+          "notes": "Resolves Master Doc Section 23 blank fields and verifies real inbound reply matching on wires@dealership.com.",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-7-insurance-loop",
+      "name": "Phase 7: Insurance Loop",
+      "steps": [
+        {
+          "stepNumber": 39,
+          "item": "[MIKE ACTION] Confirm pilot insurance mode (v1 manual upload vs automated email/MetroFax), verify MetroFax inbound forwarding to insurance@dealership.com, and supply top MA carrier/agent list",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 5",
+          "notes": "MetroFax converts incoming faxes to email attachments routed to insurance@dealership.com. Confirm whether automated matching runs in pilot or starts with v1 manual upload.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 40,
+          "item": "Populate MA Insurance Carrier dropdown options and configure Title Clerk Unmatched Insurance Document Review Bucket smart list/queue",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Steps 10, 39",
+          "notes": "Unmatched email/fax returns land in one Title Clerk review bucket (not F&I).",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 41,
+          "item": "Draft Insurance Send, Business-Hours Timer, and Return Matching Workflow: send packet from insurance@dealership.com with DMS Deal ID + Deal # in subject; run business-hours timer (before 3 PM -> 1 hr follow-up; at/after 3 PM -> 10:30 AM next morning); on inbound email/MetroFax return, set Insurance Matched ONLY and alert Title Clerk for validation; send Title Clerk morning unmatched digest (test MMS PDF attachment vs link fallback)",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 5, 10, 40",
+          "notes": "Stress-test correction: Insurance Matched vs Validated split. Inbound match sets Insurance Matched only; Title Clerk reviews the stamped RMV doc and ticks Insurance Validated by Clerk to satisfy the Okay-to-Register gate and move to Pending Stipulations.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 42,
+          "item": "[MIKE ACTION] Review dry-run (including bounce handling, unmatched morning digest on phone, and clerk validation split) and publish Insurance Loop Workflow",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 41",
+          "notes": "Confirm who receives the 1-hour / 10:30 AM follow-up ping (Title Clerk vs F&I) before publishing.",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-8-cancellation-pipeline",
+      "name": "Phase 8: Cancellation Pipeline",
+      "steps": [
+        {
+          "stepNumber": 43,
+          "item": "Build Customer Cancellation Form (pre-filled from Contact fields for Glove Box portal users) and Legacy Public Cancellation Intake Page (cancellation.dealership.com or equivalent) capturing Name, Phone, Email, VIN, Odometer Photo, P&S Agreement, and Payoff Doc",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Steps 13, 16",
+          "notes": "Built via visual builder / computer use. Zero SSNs, income, or bank account numbers on the form. Includes pinned store contact block and human handoff.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 44,
+          "item": "Configure Chargeback Urgency Flag rules (Red / Yellow / Green) from Norwood's administrator windows (Darwin, JLR, third-party) and set up VIN lookup + F&I 30-second field check task for legacy pre-Jan 1, 2027 customers",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Steps 13, 16, 43",
+          "notes": "HighLevel deduplicates contacts by email/phone, not VIN. Workflow searches Contact VIN field and assigns F&I a 30-second check task to verify P&S fields and merge safely if needed.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 45,
+          "item": "Draft Cancellation Pipeline Stage & 4-Text Chain Workflow: create card in Request Received with urgency flag; fire 4 customer texts ONLY when Source = Portal or Public Page (a: Received, b: Cancelled with amount, c: Refund landed, d: Check mailed when Office Manager drags card to Closed & Customer Notified); skip all 4 texts when Source = Bank, Carrier, or Fax; support Missing Doc and Denied reason-code templates",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 16, 43, 44",
+          "notes": "Locked Decision 5: Keep as designed. Office Manager dragging the card to Checks Mailed (Closed & Customer Notified) IS the human evidence that fires the check-mailed text.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 46,
+          "item": "[MIKE ACTION] Confirm administrator chargeback windows, verify bank/carrier/fax skip rule in dry-run, and publish Cancellation Pipeline Workflow",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 45",
+          "notes": "Confirm whether cancellation flow launches in pilot or right after initial post-sale stabilization.",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-9-roles-permissions",
+      "name": "Phase 9: Roles & Permission Groups",
+      "steps": [
+        {
+          "stepNumber": 47,
+          "item": "[MIKE ACTION] Confirm pilot roster with Eddie (Salesperson contact, Sales Manager, F&I Manager, Title Clerk, Office Manager) and invite users into the Norwood sub-account",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 1",
+          "notes": "RI wire team never logs into HighLevel; they only reply to email.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 48,
+          "item": "Configure Role Permission Groups (via visual builder / computer use): Salesperson (intake + own deals only), Sales Manager (read/oversight, no gate bypass), F&I Manager (jacket, wire form, funded drag, dead deal button, cancellations), Title Clerk (insurance validation, unmatched bucket, EVR filing from Okay to Register), plus Workflow Maps view-only for sub-account users",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Steps 15, 16, 47",
+          "notes": "Limits file visibility by role per store. Gate checkboxes are ticked only by each item's owner; bounce-back workflow protects stage moves.",
+          "mikePhysicalAction": false
+        }
+      ]
+    },
+    {
+      "id": "phase-10-dashboards",
+      "name": "Phase 10: Role Dashboards",
+      "steps": [
+        {
+          "stepNumber": 49,
+          "item": "Build Role Dashboards and Smart Lists (via visual builder / computer use): Deals by Stage & Age, Contracts in Transit buckets (0-3, 4-7, 8+ days), Pending Stipulations showing open item, MA Filing/Registration Clock countdown, Title Clerk Unmatched Insurance Bucket, and Cancellation Pipeline with Red/Yellow/Green flags",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Steps 15, 16, 48",
+          "notes": "Verify every dashboard widget loads cleanly on iPhone screen width.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 50,
+          "item": "[MIKE ACTION] Review all 4 role dashboards on iPhone with Eddie and confirm each role sees only its daily priorities on login",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 49",
+          "notes": "Phone-first acceptance check before training staff.",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-11-task-manager",
+      "name": "Phase 11: Task Manager Layer",
+      "steps": [
+        {
+          "stepNumber": 51,
+          "item": "Draft Task Manager Workflows for the 3 core human-action use cases using native Add Task action (multi-object linked to Contact + Opportunity, skipping weekends where appropriate): (1) Delivery Confirmation checklist, (2) one task per open Pending Stipulation (status only, never income amounts), and (3) Manual Override tasks (wire recall, EVR outage, insurance bounce)",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Steps 23, 25, 29, 48",
+          "notes": "Boundary rule: workflow creates the task; task completion can advance a stage; tasks never replace the pipeline. Supports Nov 18, 2026 contactless tasks for filing-only Title Clerk queue items.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 52,
+          "item": "Draft Stalled/Untouched Task Escalation Workflow (workaround): trigger on Task Added, Wait 2 business days, If/Else check task still open, then dynamically ping Assignee + Sales Manager",
+          "owner": "Ask AI",
+          "status": "Not Started",
+          "dependency": "Step 51",
+          "notes": "Honest HighLevel note: no native 'Task Untouched' or 'Task Updated' trigger exists yet; Wait + If/Else open check is the verified workaround. Verify execution logs using Nov 20, 2026 Task log filter.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 53,
+          "item": "[MIKE ACTION] Set final task due-date SLA defaults, verify dry-run task creation and 2-day escalation, and publish Task Manager Workflows",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Steps 51, 52",
+          "notes": "Confirm suggested deadlines (same-day for wire recall/EVR outage/bounce, 2 days for standard stips).",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-12-failure-overrides",
+      "name": "Phase 12: Failure Mode Manual Overrides",
+      "steps": [
+        {
+          "stepNumber": 54,
+          "item": "Build standardized OVERRIDE note templates, tags ('Wire recall', 'EVR outage', 'Manual override'), and fallback checklists for all 6 documented failure modes: Insurance bounce, MetroFax down, EVR offline near Day 30, Dealertrack/Darwin unreachable, Wire email fail, and Dead deal after wire landed",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Steps 38, 42, 53",
+          "notes": "Every override logs a note starting with 'OVERRIDE', what failed, what was done, who, and when, and ticks the same checkbox automation would have ticked. Never drag past the Okay-to-Register gate.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 55,
+          "item": "[MIKE ACTION] Confirm CVR/RMV backup filing path for EVR outages and run tabletop drill of all 6 overrides with F&I Manager and Title Clerk",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 54",
+          "notes": "Resolves Open Question 34 (EVR backup filing path near Day 30).",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-13-training-materials",
+      "name": "Phase 13: Training Materials",
+      "steps": [
+        {
+          "stepNumber": 56,
+          "item": "Update the 4 drafted 1-page Role Quick-Start Google Docs (Salesperson, Sales Manager, F&I Manager, Title Clerk) to reflect all 6 locked decisions (Funded stage drag = bank-ledger verification, Insurance clerk validation split, MA 2 date fields, DMS Deal ID upload check, full Glove Box rules)",
+          "owner": "DealerHub AI",
+          "status": "In Progress",
+          "dependency": "Steps 48, 50, 53",
+          "notes": "All 4 role quick-start docs are already drafted in Mike's 411 AI Google Drive (Master Doc Section 24). Update them to match the final Dec 27 locked decisions.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 57,
+          "item": "[MIKE ACTION] Review, approve, and distribute the 4 private Role Quick-Starts and run 15-minute live dry-run training with the Norwood pilot team on 2-3 real closed deals",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 56",
+          "notes": "Include intentional gate-bypass attempts during dry-run training so staff see the bounce-back protection in action.",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-14-message-library",
+      "name": "Phase 14: Message Library",
+      "steps": [
+        {
+          "stepNumber": 58,
+          "item": "Update and verify all 22 drafted messages in the Customer Communication Library (Post-Sale Loop, Wire Checks, Cancellation 4-Text Chain + Missing Doc/Denial, Insurance Escalation, Jan 1 Service Reminders, Recall Badge, Legacy Invite) for compliance and locked decisions",
+          "owner": "DealerHub AI",
+          "status": "In Progress",
+          "dependency": "Steps 4, 5, 14",
+          "notes": "Drafted in Google Doc 1bZg-ZPqZ_fESUhp_gGY_w2WicPgqY_GLuoKMqKqd-Gw. Verify fallback copy for empty merge fields and confirm opt-out wording.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 59,
+          "item": "Load all 22 SMS and email templates into HighLevel using the native Merge Field Picker ({} icon) for every custom Opportunity/Contact field and Custom Value, with If/Else fallback branches for empty fields",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Steps 8, 13, 58",
+          "notes": "Loaded via visual builder / computer use so exact HighLevel-generated custom field keys are inserted (never rely on unverified guessed keys; custom object merge tags are not supported).",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 60,
+          "item": "[MIKE ACTION] Approve all 22 live templates and verify test SMS + email delivery on a real iPhone (checking every merge field renders with real values and zero blanks)",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 59",
+          "notes": "Final copy sign-off before any customer message is enabled.",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-15-baseline-spreadsheet",
+      "name": "Phase 15: Baseline Measurement Spreadsheet",
+      "steps": [
+        {
+          "stepNumber": 61,
+          "item": "Build the 30-Deal Massachusetts Baseline Measurement Google Sheet with columns for Deal Number, Date Sold, Time to Funding Confirmed, Time to Insurance Returned, Time to Registration Filed, Stalls & Rework, and automated pass-criteria scorecard (0 wrong-party disclosures, 95% capture, 20% median time cut)",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Step 1",
+          "notes": "Locked Decision 6 (Commercial Proof): Baseline must be captured BEFORE launch. Include value-case notes for the branded Glove Box portal and future service layer beyond per-deal labor math.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 62,
+          "item": "[MIKE ACTION] Track 30 eligible Massachusetts deals in the baseline spreadsheet with Eddie before live launch and lock starting median numbers",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 61",
+          "notes": "Establishes the objective pre-pilot benchmark for the 90-day Norwood pilot go/no-go review.",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-16-portal-glove-box",
+      "name": "Phase 16: Portal & Glove Box",
+      "steps": [
+        {
+          "stepNumber": 63,
+          "item": "[MIKE ACTION] Choose customer-facing Glove Box portal name and custom domain, and point DNS records to HighLevel Client Portal",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 1",
+          "notes": "Locked Decision 2: Full Glove Box (Mike rejected the status-only page). Client App Builder starts web-only on iPhone (no $49/mo branded app required for pilot).",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 64,
+          "item": "Configure Full Glove Box Client Portal (via visual builder / computer use): branding, custom domain, customer-visible folders/files for signed contracts, registration, insurance cards, and Darwin PDFs, plus 'Coming soon' Recall Scanner tile and 'Cancel a Protection Product' link",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Steps 43, 63",
+          "notes": "Locked Decision 2: Keep FULL Glove Box visible. Strictly exclude SSNs, income docs, credit apps, bank statements, and payoff ledgers (those stay in Dealertrack). Prefix filenames with DMS Deal ID / Deal # since portal sharing is contact-level.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 65,
+          "item": "Enforce HARD RULE on document library access: audit every workflow and AI agent to verify ZERO workflows or AI agents use the document library as a data source (file references only)",
+          "owner": "Grok via MCP",
+          "status": "Not Started",
+          "dependency": "Step 64",
+          "notes": "Locked Decision 2 hard rule: prevents any AI or automation from reading or leaking sensitive contract contents.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 66,
+          "item": "Test Client Portal web-only experience on iPhone including Magic Link vs secure-code authentication, contact-level file isolation, and Title Clerk manual 'Upload to Client Portal' reminder workflow (verifying DMS Deal ID on every upload)",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Steps 64, 65",
+          "notes": "Locked Decision 2: Test magic link authentication before trusting file access. HighLevel has no auto-share-to-portal workflow action, so Title Clerk verifies DMS Deal ID on every upload and flips portal share manually.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 67,
+          "item": "[MIKE ACTION] Verify full Glove Box login and file access on your own iPhone with a test customer account, and approve Legacy Customer Migration invite plan (consent/compliance check for pre-Jan 1, 2027 buyers)",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Steps 43, 66",
+          "notes": "Confirms zero wrong-party file exposure on iPhone before any real buyer receives a portal invite.",
+          "mikePhysicalAction": true
+        }
+      ]
+    },
+    {
+      "id": "phase-17-esign-templates",
+      "name": "Phase 17: E-Sign Templates & Pre-Launch Sign-Off (Sequenced Last)",
+      "steps": [
+        {
+          "stepNumber": 68,
+          "item": "[MIKE ACTION] Manually export and upload clean base PDFs from Darwin and Dealertrack (and 4 MA RTA PDFs: Lease, Buyer only, Buyer + Co-Buyer, Co-Buyer only) into HighLevel Documents & Contracts",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Steps 7, 67",
+          "notes": "Confirmed build sequence: E-sign templates are built LAST among core build pieces because PDFs must be downloaded and uploaded manually from Darwin and Dealertrack. Confirm zero SSNs/income appear on uploaded templates.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 69,
+          "item": "Build the 4 RTA E-Sign Templates in HighLevel Documents & Contracts (via visual builder / computer use): Lease, Buyer Only, Buyer + Co-Buyer, and Co-Buyer Only, mapping merge fields and signature/RMV certificate blocks",
+          "owner": "DealerHub AI",
+          "status": "Not Started",
+          "dependency": "Step 68",
+          "notes": "Keep DocuSign or CVR e-sign as the active fallback for RTAs until CVR confirms in writing that HighLevel e-sign meets MA RMV EVR requirements.",
+          "mikePhysicalAction": false
+        },
+        {
+          "stepNumber": 70,
+          "item": "[MIKE ACTION] Submit a signed HighLevel RTA sample to CVR for written MA RMV EVR certification (use DocuSign/CVR fallback until certified)",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Step 69",
+          "notes": "Do not cut over live RMV RTA signing to HighLevel e-sign until CVR approves the sample in writing.",
+          "mikePhysicalAction": true
+        },
+        {
+          "stepNumber": 71,
+          "item": "[MIKE ACTION] Final Pre-Launch Go/No-Go Sign-Off with Eddie: confirm all workflows published by Mike, Title lead + MA counsel date-trigger approval on file, 30-deal baseline logged, iPhone Glove Box magic-link test passed, and save Norwood Master Snapshot",
+          "owner": "Mike",
+          "status": "Not Started",
+          "dependency": "Steps 27, 38, 42, 53, 55, 57, 60, 62, 67, 70",
+          "notes": "Once live and proven at Land Rover Norwood, the saved HighLevel Snapshot clones to the other 7 Capital Auto Group stores.",
+          "mikePhysicalAction": true
+        }
+      ]
+    }
+  ]
+}
